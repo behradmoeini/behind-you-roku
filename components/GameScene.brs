@@ -95,6 +95,20 @@ function Tx(key as string) as string
     return Fa(m.ui[key][m.uiIdx])
 end function
 
+' menu text before shaping: join pieces raw, then shape the whole line once with Fa(), so a number or a
+' second word lands where a Persian or Arabic reader expects it (shaping pieces separately reverses them)
+function Raw(key as string) as string
+    return m.ui[key][m.uiIdx]
+end function
+
+function TeamName(n as integer) as string
+    return Fa(Raw("team") + " " + Num(n))
+end function
+
+function Words(n as integer) as string
+    return Fa(Num(n) + " " + Raw("words"))
+end function
+
 function TxN(key as string, n as integer) as string
     return Fa(m.ui[key][m.uiIdx].Replace("{n}", Num(n)))
 end function
@@ -168,7 +182,7 @@ function Lbl(parent as object, text as string, x as float, y as float, w as floa
 end function
 
 ' wrapped text in the menu language (right-to-left lines are broken here, Roku cannot)
-function LblWrap(parent as object, raw as string, x as float, y as float, w as float, size as integer, color = "#FFFFFF" as string, bold = false as boolean) as object
+function LblWrap(parent as object, text0 as string, x as float, y as float, w as float, size as integer, color = "#FFFFFF" as string, bold = false as boolean) as object
     l = parent.CreateChild("Label")
     l.font = Fnt(size, bold)
     l.color = color
@@ -177,11 +191,11 @@ function LblWrap(parent as object, raw as string, x as float, y as float, w as f
     l.horizAlign = "center"
     if Rtl()
         m.measure.font = l.font
-        l.text = Fa_lines(raw, w, m.measure).Join(Chr(10))
+        l.text = Fa_lines(text0, w, m.measure).Join(Chr(10))
         l.wrap = false
     else
         l.wrap = true
-        l.text = raw
+        l.text = text0
     end if
     l.lineSpacing = size * 0.25
     return l
@@ -314,13 +328,19 @@ function AddPill(x as float, y as float, w as float, icon as string, text as str
     it = { g: g, act: act, w: w, kind: "pill", row: false }
     it.bg = Pic(g, "pkg:/images/pill.png", 0, 0, w, 96)
     textX = 0
+    isRtl = Rtl()
     if icon <> ""
-        it.ic = Pic(g, "pkg:/images/ic_" + icon + ".png", 34, 16, 64, 64)
+        if isRtl then ix = w - 98 else ix = 34
+        it.ic = Pic(g, "pkg:/images/ic_" + icon + ".png", ix, 16, 64, 64)
         textX = 60
     end if
     if value = invalid
         it.lbl = Lbl(g, text, textX, 0, w - textX * 2, 40, "#FFFFFF", "center")
         it.lbl.height = 96
+    else if isRtl
+        it.lbl = Lbl(g, text, w - 400, 0, 290, 38, "#FFFFFF", "right")
+        it.lbl.height = 96
+        it.val = WordNode(g, value, 150, 48, 220, 38)
     else
         it.lbl = Lbl(g, text, 110, 0, 0, 38)
         it.lbl.height = 96
@@ -514,9 +534,7 @@ sub ShowMode()
         it = { g: g, kind: "tile", act: "mode", idx: i }
         it.bg = Pic(g, "pkg:/images/tile.png", 0, 0, 320, 380, md.color)
         Pic(g, "pkg:/images/ic_" + md.id + ".png", 80, 50, 160, 160)
-        l = Lbl(g, Tx("m_" + md.id), 20, 250, 280, 42, "#FFFFFF")
-        l.wrap = true
-        l.height = 110
+        LblWrap(g, Raw("m_" + md.id), 20, 262, 280, 42, "#FFFFFF", true)
         m.items.Push(it)
     end for
     m.modeDesc = m.screen.CreateChild("Group")
@@ -556,12 +574,12 @@ sub ShowDeck()
             for each c in cats
                 total = total + c.words.Count()
             end for
-            Lbl(g, Num(total) + " " + Tx("words"), 0, 100, 300, 26, "#5A3D00", "center", false)
+            Lbl(g, Words(total), 0, 100, 300, 26, "#5A3D00", "center", false)
         else
             c = cats[i - 1]
             it.bg = Pic(g, "pkg:/images/tile_s.png", 0, 0, 300, 150, c.color)
             WordNode(g, c.name, 150, 62, 270, 40)
-            SetOp(Lbl(g, Num(c.words.Count()) + " " + Tx("words"), 0, 100, 300, 26, "#FFFFFF", "center", false), 0.8)
+            SetOp(Lbl(g, Words(c.words.Count()), 0, 100, 300, 26, "#FFFFFF", "center", false), 0.8)
         end if
         m.items.Push(it)
     end for
@@ -725,7 +743,7 @@ sub ShowReady()
         t = CurTeam()
         Lbl(m.screen, Tx("upNext"), 0, 70, 1920, 38, "#E9DDFF")
         chip = Pic(m.screen, "pkg:/images/pill.png", 660, 130, 600, 110, m.teamColors[t])
-        SetH(Lbl(m.screen, Tx("team") + " " + Num(t + 1), 660, 130, 600, 64, "#1A0B33"), 110)
+        SetH(Lbl(m.screen, TeamName(t + 1), 660, 130, 600, 64, "#1A0B33"), 110)
         Pop(chip, 960, 185)
     end if
     ill = m.screen.CreateChild("Group")
@@ -818,7 +836,7 @@ sub StartRound()
     if m.isTeam
         t = CurTeam()
         Pic(m.screen, "pkg:/images/pill_s.png", 1550, 82, 300, 96, m.teamColors[t])
-        SetH(Lbl(m.screen, Tx("team") + " " + Num(t + 1), 1550, 82, 300, 44, "#1A0B33"), 96)
+        SetH(Lbl(m.screen, TeamName(t + 1), 1550, 82, 300, 44, "#1A0B33"), 96)
     end if
     ' the card
     m.cardG = m.screen.CreateChild("Group")
@@ -829,12 +847,24 @@ sub StartRound()
     if m.mode = "q20" then hints.Push(["▲", Tx("question")])
     hg = m.screen.CreateChild("Group")
     x = 0
+    isRtl = Rtl()
+    if isRtl then hints.Reverse()
     for each h in hints
-        Pic(hg, "pkg:/images/pill_s.png", x, 0, 92, 56, "#FFFFFF", 0.16)
-        SetH(Lbl(hg, h[0], x, 0, 92, 30, "#FFFFFF"), 56)
-        l = Lbl(hg, h[1], x + 108, 0, 0, 32, "#E9DDFF", "left", false)
-        l.height = 56
-        x = x + 108 + l.boundingRect().width + 56
+        if isRtl
+            ' label, then its key on the right: read from the right, key first
+            l = Lbl(hg, h[1], x, 0, 0, 32, "#E9DDFF", "left", false)
+            l.height = 56
+            kx = x + l.boundingRect().width + 16
+            Pic(hg, "pkg:/images/pill_s.png", kx, 0, 92, 56, "#FFFFFF", 0.16)
+            SetH(Lbl(hg, h[0], kx, 0, 92, 30, "#FFFFFF"), 56)
+            x = kx + 92 + 56
+        else
+            Pic(hg, "pkg:/images/pill_s.png", x, 0, 92, 56, "#FFFFFF", 0.16)
+            SetH(Lbl(hg, h[0], x, 0, 92, 30, "#FFFFFF"), 56)
+            l = Lbl(hg, h[1], x + 108, 0, 0, 32, "#E9DDFF", "left", false)
+            l.height = 56
+            x = x + 108 + l.boundingRect().width + 56
+        end if
     end for
     hg.translation = [(1920 - (x - 56)) / 2, 975]
     NextCard(false)
@@ -889,8 +919,13 @@ sub DrawSub()
         w = l.boundingRect().width + 150
         x0 = 640 - w / 2
         Pic(s, "pkg:/images/pill.png", x0, 482, w, 84, c)
-        Pic(s, "pkg:/images/ic_" + m.style + ".png", x0 + 26, 494, 60, 60)
-        l.translation = [x0 + 104, 482]
+        if Rtl()
+            Pic(s, "pkg:/images/ic_" + m.style + ".png", x0 + w - 86, 494, 60, 60)
+            l.translation = [x0 + 46, 482]
+        else
+            Pic(s, "pkg:/images/ic_" + m.style + ".png", x0 + 26, 494, 60, 60)
+            l.translation = [x0 + 104, 482]
+        end if
         l.height = 84
         s.scaleRotateCenter = [640, 524]
         Anim(s, "scale", [[0.5, 0.5], [1.1, 1.1], [1.0, 1.0]], 0.35, "linear", 0.12)
@@ -899,7 +934,7 @@ sub DrawSub()
         if m.q >= 15 then c = "#E9A21F"
         if m.q >= 20 then c = "#E8455B"
         Pic(s, "pkg:/images/pill.png", 440, 482, 400, 84, c)
-        SetH(Lbl(s, Tx("question") + "  " + Num(m.q) + " / " + Num(20), 440, 482, 400, 40, "#FFFFFF"), 84)
+        SetH(Lbl(s, Fa(Raw("question") + "  " + Num(m.q) + " / " + Num(20)), 440, 482, 400, 40, "#FFFFFF"), 84)
     end if
 end sub
 
@@ -1093,6 +1128,7 @@ sub ShowResult()
             r = m.results[i]
             col = i mod 3
             row = Int(i / 3)
+            if Rtl() then col = 2 - col
             x = 190 + col * 520
             y = 390 + row * 92
             item = m.screen.CreateChild("Group")
@@ -1115,15 +1151,27 @@ sub ShowResult()
     if m.isTeam
         m.turn = m.turn + 1
         if m.turn >= m.totalTurns
-            AddPill(560, 960, 380, "teams", Tx("next"), "final")
+            ButtonPair("teams", Tx("next"), "final")
         else
-            AddPill(560, 960, 380, "play", Tx("next"), "nextTurn")
+            ButtonPair("play", Tx("next"), "nextTurn")
         end if
     else
-        AddPill(560, 960, 380, "play", Tx("playAgain"), "again")
+        ButtonPair("play", Tx("playAgain"), "again")
     end if
-    AddPill(980, 960, 380, "", Tx("menu"), "menu")
     ShowFocus()
+end sub
+
+' the main button and Menu side by side; the main one comes first in reading order (on the right in RTL)
+sub ButtonPair(icon as string, text as string, act as string)
+    if Rtl()
+        AddPill(560, 960, 380, "", Tx("menu"), "menu")
+        AddPill(980, 960, 380, icon, text, act)
+        m.sel = 1
+    else
+        AddPill(560, 960, 380, icon, text, act)
+        AddPill(980, 960, 380, "", Tx("menu"), "menu")
+        m.sel = 0
+    end if
 end sub
 
 sub ScoreStrip(y as float)
@@ -1134,7 +1182,14 @@ sub ScoreStrip(y as float)
         g = m.screen.CreateChild("Group")
         g.translation = [x0 + i * (w + 30), y]
         Pic(g, "pkg:/images/pill_s.png", 0, 0, w, 72, m.teamColors[i])
-        SetH(Lbl(g, Tx("team") + " " + Num(i + 1) + "   " + Num(m.scores[i]), 0, 0, w, 34, "#1A0B33"), 72)
+        ' name and score as two labels: one mixed line would put two numbers in the wrong order in RTL
+        if Rtl()
+            SetH(Lbl(g, TeamName(i + 1), 110, 0, 170, 34, "#1A0B33", "right"), 72)
+            SetH(Lbl(g, Num(m.scores[i]), 20, 0, 80, 38, "#1A0B33", "left"), 72)
+        else
+            SetH(Lbl(g, TeamName(i + 1), 20, 0, 170, 34, "#1A0B33", "left"), 72)
+            SetH(Lbl(g, Num(m.scores[i]), 200, 0, 80, 38, "#1A0B33", "right"), 72)
+        end if
     end for
 end sub
 
@@ -1169,7 +1224,7 @@ sub ShowFinal()
     if ties > 1
         Lbl(m.screen, Tx("tie"), 0, 240, 1920, 100, "#FFFFFF")
     else
-        Lbl(m.screen, Tx("team") + " " + Num(best + 1) + " " + Tx("winner"), 0, 240, 1920, 100, m.teamColors[best])
+        Lbl(m.screen, Fa(Raw("team") + " " + Num(best + 1) + " " + Raw("winner")), 0, 240, 1920, 100, m.teamColors[best])
     end if
     ' bars
     top = 1
@@ -1178,16 +1233,23 @@ sub ShowFinal()
     end for
     for i = 0 to m.teamCount - 1
         y = 420 + i * 110
-        SetH(Lbl(m.screen, Tx("team") + " " + Num(i + 1), 260, y, 300, 40, "#FFFFFF", "left"), 80)
-        Pic(m.screen, "pkg:/images/pill_s.png", 560, y, 1000, 80, "#FFFFFF", 0.1)
         bw = 80 + 920 * m.scores[i] / top
-        bar = Pic(m.screen, "pkg:/images/pill_s.png", 560, y, bw, 80, m.teamColors[i])
-        bar.scaleRotateCenter = [0, 40]
+        if Rtl()
+            SetH(Lbl(m.screen, TeamName(i + 1), 1360, y, 300, 40, "#FFFFFF", "right"), 80)
+            Pic(m.screen, "pkg:/images/pill_s.png", 360, y, 1000, 80, "#FFFFFF", 0.1)
+            bar = Pic(m.screen, "pkg:/images/pill_s.png", 1360 - bw, y, bw, 80, m.teamColors[i])
+            bar.scaleRotateCenter = [bw, 40]
+            SetH(Lbl(m.screen, Num(m.scores[i]), 180, y, 160, 48, "#FFFFFF", "right"), 80)
+        else
+            SetH(Lbl(m.screen, TeamName(i + 1), 260, y, 300, 40, "#FFFFFF", "left"), 80)
+            Pic(m.screen, "pkg:/images/pill_s.png", 560, y, 1000, 80, "#FFFFFF", 0.1)
+            bar = Pic(m.screen, "pkg:/images/pill_s.png", 560, y, bw, 80, m.teamColors[i])
+            bar.scaleRotateCenter = [0, 40]
+            SetH(Lbl(m.screen, Num(m.scores[i]), 1580, y, 160, 48, "#FFFFFF", "left"), 80)
+        end if
         Anim(bar, "scale", [[0.05, 1.0], [1.0, 1.0]], 0.9, "outCubic", 0.2 + i * 0.15)
-        SetH(Lbl(m.screen, Num(m.scores[i]), 1580, y, 160, 48, "#FFFFFF", "left"), 80)
     end for
-    AddPill(560, 960, 380, "play", Tx("playAgain"), "again")
-    AddPill(980, 960, 380, "", Tx("menu"), "menu")
+    ButtonPair("play", Tx("playAgain"), "again")
     ShowFocus()
     Confetti(110)
 end sub
