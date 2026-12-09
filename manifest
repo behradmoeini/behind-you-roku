@@ -12,5 +12,3 @@ splash_min_time=1000
 
 ui_resolutions=fhd
 rsg_version=1.3
-# The Roku Advertising Framework (components/AdTask), loaded by Roku as a shared library.
-bs_libs_required=roku_ads_lib

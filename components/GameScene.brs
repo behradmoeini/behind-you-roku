@@ -1267,25 +1267,10 @@ end sub
 ' ---------------------------------------------------------------------------------------------------------
 ' an ad break every few rounds (Roku's ad framework; Roku's test ad until an ad server is set)
 
+' 2026-12-09 (owner): no ads for now, to see first how many people play. The ad code is kept in ads-off/
+' (AdTask) for when they come back; this was a break every few rounds.
 sub MaybeAd(nextStep as string)
     m.afterAd = nextStep
-    if m.roundsSinceAd < 3
-        AfterAd()
-        return
-    end if
-    m.roundsSinceAd = 0
-    ClearScreen()
-    m.phase = "ad"
-    m.adTask = CreateObject("roSGNode", "AdTask")
-    m.adTask.view = m.adView
-    m.adTask.request = { url: "", contentId: "behind-you-round", length: 600 }
-    m.adTask.ObserveField("result", "OnAdDone")
-    m.adTask.control = "RUN"
-end sub
-
-sub OnAdDone()
-    m.adView.RemoveChildrenIndex(m.adView.GetChildCount(), 0)
-    m.top.SetFocus(true)
     AfterAd()
 end sub
 
