@@ -1247,13 +1247,7 @@ function MoveSel(key as string) as boolean
     if m.phase = "mode" then cols = 5
     if m.phase = "result" or m.phase = "final" then cols = 2
     horiz = cols > 1
-    if Rtl() and horiz
-        if key = "left"
-            key = "right"
-        else if key = "right"
-            key = "left"
-        end if
-    end if
+    ' left always moves left on screen, in every language (2026-12-08, owner)
     if key = "left" and horiz and m.sel mod cols > 0 then m.sel = m.sel - 1
     if key = "right" and horiz and m.sel mod cols < cols - 1 and m.sel + 1 < n then m.sel = m.sel + 1
     if key = "up"
@@ -1322,7 +1316,6 @@ function onKeyEvent(key as string, press as boolean) as boolean
         if m.items[m.sel].row
             d = 1
             if key = "left" then d = -1
-            if Rtl() then d = -d
             RowChange(d)
             return true
         end if
