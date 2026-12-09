@@ -1,0 +1,42 @@
+apply plugin: 'com.android.application'
+
+// Play upload key: a properties file outside the repository (storeFile, storePassword, keyAlias, keyPassword).
+def uploadFile = new File("${System.getProperty('user.home')}/.play-upload-keys/behind-you-upload.properties")
+def uploadProps = new Properties()
+if (uploadFile.exists()) uploadFile.withInputStream { uploadProps.load(it) }
+
+android {
+    namespace "app.behindyou"
+    compileSdk 36
+    defaultConfig {
+        applicationId "app.behindyou"
+        minSdkVersion 24
+        targetSdkVersion 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+    signingConfigs {
+        if (uploadProps.getProperty('storeFile')) {
+            upload {
+                storeFile new File(uploadProps.getProperty('storeFile'))
+                storePassword uploadProps.getProperty('storePassword')
+                keyAlias uploadProps.getProperty('keyAlias')
+                keyPassword uploadProps.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.findByName('upload')) signingConfig signingConfigs.upload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

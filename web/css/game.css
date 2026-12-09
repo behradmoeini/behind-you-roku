@@ -1,0 +1,38 @@
+/* Behind You! web stage: 1920x1080 (the Roku FHD coordinates), scaled and letterboxed by game.js */
+@font-face { font-family: "Vaz"; src: url("../fonts/Vazirmatn-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Vaz"; src: url("../fonts/Vazirmatn-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0C0620; }
+* { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; box-sizing: border-box; }
+*:focus, *:focus-visible { outline: none; }
+body { -webkit-touch-callout: none; cursor: default; }
+
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: #0C0620; contain: strict; }
+#bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+.layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+/* every node: placed by `translate`, scaled and turned about its transform-origin (Roku scaleRotateCenter) */
+.n { position: absolute; left: 0; top: 0; }
+.g { width: 0; height: 0; }
+img.n { display: block; }
+.tint { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.conf { will-change: translate, rotate; }
+
+/* text: Vazirmatn as on Roku (Latin, Persian, Arabic); every other script falls back to the TV's Noto fonts */
+.n, .lbl, .wrap, .word {
+  font-family: "Vaz", Roboto, "Noto Sans", "Helvetica Neue", Arial, "Noto Sans Devanagari", "Noto Sans CJK SC", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif;
+  color: #FFFFFF; font-weight: 700;
+}
+:lang(hi) { font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Vaz", Roboto, sans-serif; }
+:lang(zh) { font-family: "Vaz", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Source Han Sans SC", sans-serif; }
+:lang(ja) { font-family: "Vaz", "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Source Han Sans JP", sans-serif; }
+:lang(ko) { font-family: "Vaz", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Source Han Sans KR", sans-serif; }
+:lang(ru) { font-family: Roboto, "Noto Sans", "Helvetica Neue", Arial, "Vaz", sans-serif; }
+
+.lbl, .word { top: 0.11em; }  /* Vazirmatn sits high in its line box: put the letters where Roku draws them */
+.lbl { display: flex; align-items: center; white-space: nowrap; line-height: 1.25; }
+.lbl.auto { width: max-content; }
+.wrap { white-space: normal; text-align: center; overflow-wrap: break-word; }
+.word { white-space: nowrap; line-height: 1.25; width: max-content; text-align: center; }
+.word.two { white-space: normal; }
+.key { font-family: "Vaz", "Noto Sans Symbols", "Noto Sans Symbols 2", Roboto, sans-serif; }

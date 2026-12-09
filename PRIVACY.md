@@ -1,14 +1,14 @@
 # Privacy Policy
 
-## Behind You! Party Word Game (Roku)
+## Behind You! Party Word Game (Roku and Android TV)
 
 Last updated: December 9, 2026
 
 **What the game keeps.** Your language, sound and timer settings, team setup
-and which words you have already played are saved only on your Roku device, in the game's own
+and which words you have already played are saved only on your Roku or Android TV device, in the game's own
 storage. They are never sent anywhere. Removing the game deletes them.
 
-**No accounts.** The game has no sign-in and asks for no personal information.
+**No accounts, no internet.** The game has no sign-in, asks for no personal information and does not use the internet.
 
 **Ads.** The app shows no ads.
 

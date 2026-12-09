@@ -124,4 +124,10 @@ function brand(name, W, H, logoScale, bgOnly) {
 brand('splash', 1920, 1080, 1.05);
 brand('icon_fhd', 540, 405, 0.43);
 brand('icon_hd', 290, 218, 0.23);
+// Google Play / Android TV art (art/play/*.svg, turned into PNGs by tools/make-play-art.js; not part of the Roku app)
+fs.mkdirSync(path.join(out, 'play'), { recursive: true });
+brand('play/icon', 512, 512, 0.37);
+brand('play/banner', 1280, 720, 0.78);
+brand('play/feature', 1024, 500, 0.62);
+
 console.log('art: ' + fs.readdirSync(out).length + ' svg');

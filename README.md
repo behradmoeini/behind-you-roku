@@ -25,3 +25,18 @@ menu text in `tools/ui.js`. Roku cannot draw Hindi, Chinese, Japanese, Korean or
 are shipped as small pictures made on a Mac with its system fonts.
 
 [Privacy](PRIVACY.md) · [Terms](TERMS.md)
+
+## Android TV
+
+The same game as an HTML5 page (`web/`, a port of the Roku scene) inside a full-screen WebView
+(`android/`, package `app.behindyou`, TV only, no permissions, no network). On Android every word is real
+text, so the word pictures in `images/w/` are not used there.
+
+- `tools/android.sh` → `dist/BehindYou-<version>.aab` (Google Play) and `.apk`; needs JDK 17 and the Android SDK.
+  It runs `tools/build-web.sh` (which runs `tools/build-web-words.js` to write `web/data/` from the word lists)
+  and copies `web/` with the images, sounds and fonts it uses into `android/app/src/main/assets/www/`.
+- `node tools/test-web.js` plays the web game end to end in headless Chrome (about 4 minutes).
+- The remote's Back button calls `window.tvBack()` (true = handled, false = close the app).
+- Signed with the Play upload key `~/.play-upload-keys/behind-you-upload.jks` (not in the repository).
+- Store texts and pictures: `store/play/` (`tools/make-play-art.js` renders the icon, banner and feature graphic).
+- Raise `versionCode` in `android/app/build.gradle` for every Play upload.

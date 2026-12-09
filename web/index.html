@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Behind You!</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<!-- Behind You!: one player sits with their back to the TV, the others make them guess the word on screen.
+     A port of the Roku game (components/GameScene.brs): a 1920x1080 stage, scaled to the window. -->
+<div id="stage">
+  <img id="bg" src="images/bg.jpg" alt="">
+  <div id="screen" class="layer"></div>
+  <div id="fx" class="layer"></div>
+  <div id="overlay" class="layer"></div>
+</div>
+<script>window.BY = { DATA: {}, addLang: function (d) { BY.DATA[d.lang] = d; } };</script>
+<script src="js/ui-text.js"></script>
+<script src="js/art.js"></script>
+<script src="data/langs.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
