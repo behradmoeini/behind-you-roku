@@ -1,7 +1,7 @@
 title=Behind You! Party Word Game
 major_version=1
 minor_version=0
-build_version=1
+build_version=2
 
 mm_icon_focus_fhd=pkg:/images/icon_fhd.jpg
 mm_icon_focus_hd=pkg:/images/icon_hd.jpg

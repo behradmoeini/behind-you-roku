@@ -60,7 +60,8 @@ try { extra = require('./words-extra'); } catch (e) {}
   const q = v => '"' + v.replace(/"/g, '""') + '"';
   let brs = "' Made by tools/build-words.js from tools/ui.js: do not edit.\n' The menu text, one array per key in the order of UiLangs().\nfunction UiLangs() as object\n    return [" + L.map(q).join(', ') + "]\nend function\n\nfunction UiText() as object\n    t = {}\n";
   for (const k in T) {
-    if (k === 'howLines') brs += '    t.howLines = [' + T[k].map(r => '[' + r.map(q).join(', ') + ']').join(', ') + ']\n';
+    // one line per help line: Roku's static analysis warns about very long source lines
+    if (k === 'howLines') brs += '    t.howLines = []\n' + T[k].map(r => '    t.howLines.Push([' + r.map(q).join(', ') + '])\n').join('');
     else brs += '    t.' + k + ' = [' + T[k].map(q).join(', ') + ']\n';
   }
   brs += '    return t\nend function\n';
