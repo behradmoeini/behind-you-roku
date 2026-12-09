@@ -14,7 +14,6 @@ sub init()
     m.fx = m.top.findNode("fx")
     m.overlay = m.top.findNode("overlay")
     m.adView = m.top.findNode("adView")
-    m.anims = m.top.findNode("anims")
     m.bg = m.top.findNode("bg")
     m.measure = m.top.findNode("measure")
     m.clock = m.top.findNode("clock")
@@ -26,6 +25,8 @@ sub init()
         m.snd[LCase(s)] = m.top.findNode("s" + s)
     end for
     m.fonts = {}
+    m.animList = []
+    m.cardBusy = false
     m.nid = 0
     m.ui = UiText()
     m.langs = ParseJson(ReadAsciiFile("pkg:/data/langs.json"))
@@ -48,6 +49,7 @@ sub init()
     lang = RegGet("lang", "")
     if lang = ""
         m.lang = "en"
+        m.uiLang = "en"
         m.uiIdx = 0
         ShowLangPicker(true)
     else
@@ -116,7 +118,11 @@ end function
 sub ClearScreen()
     m.clock.control = "stop"
     m.later.control = "stop"
-    m.anims.RemoveChildrenIndex(m.anims.GetChildCount(), 0)
+    for each a in m.animList
+        a.control = "stop"
+        m.top.RemoveChild(a)
+    end for
+    m.animList = []
     m.screen.RemoveChildrenIndex(m.screen.GetChildCount(), 0)
     m.overlay.RemoveChildrenIndex(m.overlay.GetChildCount(), 0)
     m.fx.RemoveChildrenIndex(m.fx.GetChildCount(), 0)
@@ -231,7 +237,16 @@ end sub
 
 sub Anim(node as object, field as string, values as object, dur as float, ease = "outCubic" as string, wait0 = 0.0 as float, loop = false as boolean)
     if node.id = "" then node.id = NewId()
-    a = m.anims.CreateChild("Animation")
+    ' animations sit on the scene itself: an interpolator finds its node by id from the animation's parent
+    if m.animList.Count() > 40
+        keep = []
+        for each old in m.animList
+            if old.state = "stopped" then m.top.RemoveChild(old) else keep.Push(old)
+        end for
+        m.animList = keep
+    end if
+    a = m.top.CreateChild("Animation")
+    m.animList.Push(a)
     a.duration = dur
     a.easeFunction = ease
     a.delay = wait0
@@ -296,7 +311,7 @@ function AddPill(x as float, y as float, w as float, icon as string, text as str
     g = m.screen.CreateChild("Group")
     g.translation = [x, y]
     g.scaleRotateCenter = [w / 2, 48]
-    it = { g: g, act: act, w: w }
+    it = { g: g, act: act, w: w, kind: "pill", row: false }
     it.bg = Pic(g, "pkg:/images/pill.png", 0, 0, w, 96)
     textX = 0
     if icon <> ""
@@ -586,7 +601,7 @@ sub AddRow(y as float, label as string, act as string)
     g = m.screen.CreateChild("Group")
     g.translation = [410, y]
     g.scaleRotateCenter = [550, 48]
-    it = { g: g, act: act, w: 1100, row: true }
+    it = { g: g, act: act, w: 1100, kind: "pill", row: true }
     it.bg = Pic(g, "pkg:/images/row.png", 0, 0, 1100, 96)
     if Rtl()
         it.lbl = Lbl(g, label, 640, 0, 420, 36, "#FFFFFF", "right")
@@ -622,7 +637,7 @@ end sub
 
 sub RowChange(d as integer)
     it = m.items[m.sel]
-    if it.row <> true then return
+    if not it.row then return
     if it.act = "timer"
         m.timerSel = (m.timerSel + d + m.timerOpts.Count()) mod m.timerOpts.Count()
         RegSet("timer", m.timerSel.ToStr())
@@ -889,7 +904,7 @@ sub DrawSub()
 end sub
 
 sub OnCorrect()
-    if m.cardBusy = true then return
+    if m.cardBusy then return
     Play("correct")
     m.results.Push({ c: m.cur.c, w: m.cur.w, ok: true })
     m.correct = m.correct + 1
@@ -909,7 +924,7 @@ sub OnCorrect()
 end sub
 
 sub OnSkip()
-    if m.cardBusy = true then return
+    if m.cardBusy then return
     Play("skip")
     m.results.Push({ c: m.cur.c, w: m.cur.w, ok: false })
     if m.timer.k = "one"
@@ -923,7 +938,7 @@ sub OnSkip()
 end sub
 
 sub OnUndo()
-    if m.cardBusy = true or m.results.Count() = 0 then return
+    if m.cardBusy or m.results.Count() = 0 then return
     last = m.results.Pop()
     if last.ok
         m.correct = m.correct - 1
@@ -1014,7 +1029,7 @@ sub PauseGame()
         g = m.overlay.CreateChild("Group")
         g.translation = [660, 450 + i * 120]
         g.scaleRotateCenter = [300, 48]
-        it = { g: g, bg: Pic(g, "pkg:/images/pill.png", 0, 0, 600, 96) }
+        it = { g: g, kind: "pill", bg: Pic(g, "pkg:/images/pill.png", 0, 0, 600, 96) }
         keys = ["resume", "endRound", "menu"]
         it.lbl = Lbl(g, Tx(keys[i]), 0, 0, 600, 40)
         it.lbl.height = 96
@@ -1304,7 +1319,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         return true
     end if
     if p = "setup" and (key = "left" or key = "right")
-        if m.items[m.sel].row = true
+        if m.items[m.sel].row
             d = 1
             if key = "left" then d = -1
             if Rtl() then d = -d

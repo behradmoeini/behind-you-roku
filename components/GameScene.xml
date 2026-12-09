@@ -14,7 +14,6 @@
         <Group id="fx" />
         <Group id="overlay" />
         <Group id="adView" />
-        <Group id="anims" />
         <Timer id="clock" duration="0.1" repeat="true" />
         <Timer id="later" duration="1" repeat="false" />
         <Label id="measure" visible="false" />
