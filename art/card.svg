@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="700" viewBox="0 0 1360 700"><defs><filter id="s" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#05010F" flood-opacity=".55"/></filter>
+  <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4EEFF"/></linearGradient></defs>
+  <rect x="40" y="30" width="1280" height="600" rx="46" fill="url(#c)" filter="url(#s)"/></svg>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind You!: one player sits with their back to the TV, the others make them guess the word on screen.
+     Every screen is built in GameScene.brs inside `screen`; this file holds what stays. -->
+<component name="GameScene" extends="Scene">
+    <interface>
+        <field id="exitApp" type="boolean" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/Fa.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Ui.brs" />
+    <script type="text/brightscript" uri="pkg:/components/GameScene.brs" />
+    <children>
+        <Poster id="bg" uri="pkg:/images/bg.jpg" width="1920" height="1080" />
+        <Group id="screen" />
+        <Group id="fx" />
+        <Group id="overlay" />
+        <Group id="adView" />
+        <Group id="anims" />
+        <Timer id="clock" duration="0.1" repeat="true" />
+        <Timer id="later" duration="1" repeat="false" />
+        <Label id="measure" visible="false" />
+        <SoundEffect id="sCorrect" uri="pkg:/sounds/correct.wav" />
+        <SoundEffect id="sSkip" uri="pkg:/sounds/skip.wav" />
+        <SoundEffect id="sTick" uri="pkg:/sounds/tick.wav" />
+        <SoundEffect id="sBeep" uri="pkg:/sounds/beep.wav" />
+        <SoundEffect id="sGo" uri="pkg:/sounds/go.wav" />
+        <SoundEffect id="sBuzzer" uri="pkg:/sounds/buzzer.wav" />
+        <SoundEffect id="sMove" uri="pkg:/sounds/move.wav" />
+        <SoundEffect id="sSelect" uri="pkg:/sounds/select.wav" />
+        <SoundEffect id="sFanfare" uri="pkg:/sounds/fanfare.wav" />
+    </children>
+</component>

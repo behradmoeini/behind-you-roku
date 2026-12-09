@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One ad break through the Roku Advertising Framework (RAF), which Roku requires for every ad.
+     Set `request` ({url, contentId, length}) and `view` (the group RAF draws the ads in), then
+     control = "RUN"; `result` is {shown: ads found, completed: false if the viewer pressed Back}.
+     RAF shows its own ad counter ("Ad 1 of 2"), ignores fast-forward / rewind during ads and ends
+     the break on Back, as Roku's ad requirements ask. -->
+<component name="AdTask" extends="Task">
+    <interface>
+        <field id="request" type="assocarray" />
+        <field id="view" type="node" />
+        <field id="result" type="assocarray" />
+        <!-- Set by the game when it gave up waiting: the ads found are then not shown. -->
+        <field id="cancel" type="boolean" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/AdTask.brs" />
+</component>

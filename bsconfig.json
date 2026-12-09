@@ -1,0 +1,5 @@
+{
+    "rootDir": ".",
+    "files": ["manifest", "source/**/*", "components/**/*", "images/**/*", "fonts/**/*", "sounds/**/*", "data/**/*"],
+    "diagnosticFilters": [{ "src": "components/AdTask.brs", "codes": [1001, 1140] }]
+}

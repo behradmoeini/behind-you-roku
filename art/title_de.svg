@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="400" viewBox="0 0 1300 400"><defs>
+    <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset=".55" stop-color="#FFB13B"/><stop offset="1" stop-color="#FF7A3D"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#0A0418" flood-opacity=".6"/></filter>
+  </defs>
+  <g transform="rotate(-4 650 200)">
+    <g transform="translate(0 14)" opacity=".55"><text x="650" y="254" text-anchor="middle" font-family="'Arial Rounded MT Bold'" font-size="150"  fill="#07020F" stroke="#07020F" stroke-width="34" stroke-linejoin="round">Hinter dir!</text></g>
+    <g ><path d="M 208 344 C 26 220.00000000000003, 130 40, 416 40" fill="none" stroke="#3FD6C6" stroke-width="16" stroke-linecap="round"/>
+    <path d="M 390 8 L 448.49999999999994 40 L 377 68" fill="none" stroke="#3FD6C6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="650" y="254" text-anchor="middle" font-family="'Arial Rounded MT Bold'" font-size="150"  fill="#1A0B33" stroke="#1A0B33" stroke-width="34" stroke-linejoin="round">Hinter dir!</text>
+    <text x="650" y="254" text-anchor="middle" font-family="'Arial Rounded MT Bold'" font-size="150"  fill="#FFB52E" stroke="#FFF6D8" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Hinter dir!</text>
+    <clipPath id="top"><rect x="0" y="0" width="1300" height="191"/></clipPath>
+    <g clip-path="url(#top)"><text x="650" y="254" text-anchor="middle" font-family="'Arial Rounded MT Bold'" font-size="150"  fill="#FFDF4F">Hinter dir!</text></g>
+    <g fill="#FF5C8A"><path d="M 1118 48 l 10 22 24 3 -18 16 5 24 -21 -12 -21 12 5 -24 -18 -16 24 -3z"/></g>
+    <circle cx="1170" cy="312" r="12" fill="#5BC0FF"/><circle cx="156" cy="80" r="9" fill="#FFE45C"/>
+  </g></svg>
